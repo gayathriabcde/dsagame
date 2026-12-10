@@ -1,4 +1,5 @@
 import subprocess
+import sys
 import tempfile
 import os
 import time
@@ -11,7 +12,7 @@ class JudgeService:
         passed_count = 0
 
         # Write code to a temporary file
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as temp_file:
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False, encoding='utf-8') as temp_file:
             temp_file.write(code)
             temp_script_path = temp_file.name
 
@@ -21,11 +22,19 @@ class JudgeService:
                 expected_output = str(tc.get('output', '')).strip()
 
                 try:
-                    # Run subprocess and pipe standard I/O
+                    # Run subprocess and pipe standard I/O.
+                    # sys.executable is the interpreter running this server; a bare
+                    # 'python3' is missing (or a Store stub) on Windows.
                     result = subprocess.run(
-                        ['python3', temp_script_path],
+                        [sys.executable, temp_script_path],
                         input=stdin_data,
                         text=True,
+                        encoding='utf-8',
+                        errors='replace',
+                        # Plain-text tracebacks: Python 3.13+ colours them when
+                        # FORCE_COLOR/TERM say so, leaking ANSI codes to the UI.
+                        env={**os.environ, 'PYTHONIOENCODING': 'utf-8',
+                             'PYTHON_COLORS': '0', 'NO_COLOR': '1', 'FORCE_COLOR': ''},
                         capture_output=True,
                         timeout=timeout_seconds
                     )

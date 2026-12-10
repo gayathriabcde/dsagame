@@ -10,6 +10,12 @@ ENV/
 
 # Environment
 .env
+.env.local
+.env.*.local
+
+# Frontend (Vite)
+node_modules/
+frontend/dist/
 
 # Research files (not for production)
 fit_bkt.py

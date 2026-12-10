@@ -1,5 +1,50 @@
 # DSA Game - Member 2 + Member 3 Integration
 
+## Running the Web App (Flask API + React Frontend)
+
+Requires Python 3.10+, Node 18+, and MongoDB (local `mongodb://localhost:27017/` by default).
+
+```bash
+# 1. Backend config (optional: defaults use local MongoDB, DB "adaptive_tutor")
+cp .env.example .env            # then edit MONGO_URI / DB_NAME if needed
+
+# 2. Backend dependencies + problem bank (seeding replaces the "problems" collection)
+pip install -r requirements.txt
+python utils/seed_problems.py
+
+# 3. Start the API on http://localhost:5000
+python app.py
+
+# 4. In a second terminal: start the frontend on http://localhost:5173
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend reads `VITE_API_BASE_URL` (see `frontend/.env.example`, default
+`http://localhost:5000`). The backend allows CORS from `CORS_ORIGINS`
+(default `http://localhost:5173,http://127.0.0.1:5173`).
+
+Frontend-facing endpoints:
+
+| Method | Path | Used by |
+|---|---|---|
+| GET | `/api/problems[?skill=<skill_id>]` | Problems list, Learn topic game, Home |
+| GET | `/api/problems/<id>` | Solve page, Problems game |
+| POST | `/api/submit` | Run Code / Feed (judge → error mining → BKT → KFF) |
+| POST | `/students/ensure` | Anonymous learner enrollment (ID kept in localStorage) |
+| GET | `/students/<id>/stats` | Profile, Home |
+
+Checks:
+
+```bash
+python -m unittest tests.api_contract_check -v   # API contract (needs seeded MongoDB)
+cd frontend && npm run typecheck && npm run build
+```
+
+Submissions are Python 3 programs that read stdin and print stdout; they run
+in a local subprocess with **no sandbox**, so only run the server for trusted users.
+
 ## Project Structure
 
 ```

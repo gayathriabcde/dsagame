@@ -5,6 +5,8 @@ from error_mining_interface import analyze_learner_submission
 from models.problem_model import ProblemModel
 from models.sequence_log_model import SequenceLogModel
 from models.student_model import StudentModel
+from utils.skill_mapper import get_problem_skill_ids
+from pymongo.errors import DuplicateKeyError
 
 
 class SubmissionOrchestrator:
@@ -16,6 +18,16 @@ class SubmissionOrchestrator:
             return {"error": "Problem not found"}
 
         problem_skills = problem.get('skills', [])
+        # Member 2 (BKT) only accepts skills.json IDs, not the free-form labels
+        # stored on problems, so map them before updating mastery.
+        problem_skill_ids = get_problem_skill_ids(problem)
+
+        # Learners are enrolled on their first submission.
+        if not StudentModel.get_student(student_id):
+            try:
+                StudentModel.create_student(student_id)
+            except (ValueError, DuplicateKeyError):
+                pass  # Created concurrently by another request.
 
         # 2. Execute Code (Judge)
         test_results = JudgeService.execute_code(code, problem.get('test_cases', []))
@@ -35,7 +47,7 @@ class SubmissionOrchestrator:
             "solve_time": test_results['solve_time']
         }
         diagnosis_payload = {
-            "skills": problem_skills,
+            "skills": problem_skill_ids,
             "error_type": error_type,
         }
 
@@ -74,8 +86,21 @@ class SubmissionOrchestrator:
             "submission_result": test_results,
             "error_analysis": {
                 "detected_errors": [e.error_id for e in analysis['detected_errors']],
-                "severity": analysis.get('overall_severity')
+                "severity": analysis.get('overall_severity'),
+                # Human-readable details for the frontend (additive field).
+                "errors": [
+                    {
+                        "error_id": e.error_id,
+                        "description": e.pattern.description,
+                        "category": e.pattern.category.value,
+                        "confidence": e.confidence,
+                        "context": e.context,
+                        "line_number": e.line_number,
+                    }
+                    for e in analysis['detected_errors']
+                ]
             },
+            "problem_skill_ids": problem_skill_ids,
             "learner_state": m2_state,
             "next_problem": next_problem,
             "flow_metrics": flow_metrics

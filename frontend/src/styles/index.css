@@ -1,0 +1,163 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+/* Minecraft-style pixelated elements */
+.pixel-corners {
+  clip-path: polygon(
+    0 8px, 8px 8px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+
+/* Grass texture pattern */
+.grass-texture {
+  background: 
+    linear-gradient(90deg, transparent 0%, transparent 50%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.05) 100%),
+    linear-gradient(0deg, transparent 0%, transparent 50%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.05) 100%),
+    #8BC34A;
+  background-size: 20px 20px, 20px 20px, 100%;
+}
+
+/* Stone texture pattern */
+.stone-texture {
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(0,0,0,0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+    #808080;
+  background-size: 40px 40px, 40px 40px, 100%;
+}
+
+/* Wood texture pattern */
+.wood-texture {
+  background: 
+    linear-gradient(90deg, transparent 0%, transparent 90%, rgba(0,0,0,0.1) 90%, rgba(0,0,0,0.1) 100%),
+    linear-gradient(0deg, rgba(101, 67, 33, 0.3) 0%, transparent 20%, transparent 80%, rgba(101, 67, 33, 0.3) 100%),
+    #8B4513;
+  background-size: 10px 100%, 100% 50px, 100%;
+}
+
+/* Dirt texture pattern */
+.dirt-texture {
+  background: 
+    radial-gradient(circle at 30% 30%, rgba(0,0,0,0.15) 0%, transparent 30%),
+    radial-gradient(circle at 70% 70%, rgba(139, 69, 19, 0.3) 0%, transparent 30%),
+    #654321;
+  background-size: 30px 30px, 30px 30px, 100%;
+}
+
+/* Diamond texture */
+.diamond-texture {
+  background: 
+    linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.3) 50%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, rgba(0,0,0,0.2) 50%, transparent 55%),
+    #00BCD4;
+  background-size: 20px 20px;
+}
+
+/* Gold texture */
+.gold-texture {
+  background: 
+    linear-gradient(90deg, transparent 0%, transparent 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1) 100%),
+    linear-gradient(0deg, rgba(255,215,0,0.5) 0%, transparent 50%, rgba(255,215,0,0.5) 100%),
+    #FFB74D;
+  background-size: 15px 15px, 100% 15px, 100%;
+}
+
+/* Pixelated shadow */
+.pixel-shadow {
+  box-shadow: 
+    4px 0 0 0 rgba(0,0,0,0.2),
+    0 4px 0 0 rgba(0,0,0,0.2),
+    4px 4px 0 0 rgba(0,0,0,0.2);
+}
+
+.pixel-shadow-lg {
+  box-shadow: 
+    6px 0 0 0 rgba(0,0,0,0.3),
+    0 6px 0 0 rgba(0,0,0,0.3),
+    6px 6px 0 0 rgba(0,0,0,0.3);
+}
+
+/* Pressed button effect */
+.pixel-pressed {
+  box-shadow: 
+    2px 0 0 0 rgba(0,0,0,0.2),
+    0 2px 0 0 rgba(0,0,0,0.2),
+    2px 2px 0 0 rgba(0,0,0,0.2);
+  transform: translate(2px, 2px);
+}
+
+/* Minecraft-style border */
+.pixel-border {
+  border: 4px solid;
+  border-image: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.4) 0%,
+    transparent 50%,
+    rgba(0,0,0,0.4) 100%
+  ) 1;
+  outline: 2px solid rgba(0,0,0,0.3);
+  outline-offset: -6px;
+}
+
+/* Sky gradient for game backgrounds */
+.sky-gradient {
+  background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+}
+
+/* Pixelated image rendering */
+img, canvas {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Block-style animations */
+@keyframes blockPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+
+.block-pop {
+  animation: blockPop 0.3s ease;
+}
+
+/* Pixelated text shadow */
+.pixel-text-shadow {
+  text-shadow: 
+    2px 0 0 rgba(0,0,0,0.5),
+    0 2px 0 rgba(0,0,0,0.5),
+    2px 2px 0 rgba(0,0,0,0.5);
+}
+
+/* Health bar style */
+.health-bar {
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      #FF0000 0px,
+      #FF0000 10px,
+      #CC0000 10px,
+      #CC0000 20px
+    );
+  border: 2px solid #000;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.3);
+}
+
+/* XP bar style */
+.xp-bar {
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      #7CFC00 0px,
+      #7CFC00 10px,
+      #32CD32 10px,
+      #32CD32 20px
+    );
+  border: 2px solid #000;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.3);
+}

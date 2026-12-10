@@ -2,8 +2,55 @@
 from flask import Blueprint, request, jsonify
 from models.student_model import StudentModel
 from services.mastery_service import MasteryService
+from services.student_stats_service import StudentStatsService
 
 student_bp = Blueprint('students', __name__, url_prefix='/students')
+
+
+@student_bp.route('/ensure', methods=['POST'])
+def ensure_student():
+    """
+    Idempotently create a student (used by the frontend on first visit).
+
+    Request JSON:
+        {"student_id": "string"}
+
+    Returns:
+        201 if created, 200 if the student already existed.
+    """
+    try:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or 'student_id' not in data:
+            return jsonify({'error': 'student_id is required'}), 400
+
+        student_id = data['student_id']
+        if not student_id or not isinstance(student_id, str) or len(student_id) > 100:
+            return jsonify({'error': 'student_id must be a non-empty string (max 100 chars)'}), 400
+
+        if StudentModel.get_student(student_id):
+            return jsonify({'student_id': student_id, 'created': False}), 200
+
+        try:
+            StudentModel.create_student(student_id)
+        except ValueError:
+            return jsonify({'student_id': student_id, 'created': False}), 200
+
+        return jsonify({'student_id': student_id, 'created': True}), 201
+
+    except Exception as e:
+        return jsonify({'error': f'Internal error: {str(e)}'}), 500
+
+
+@student_bp.route('/<student_id>/stats', methods=['GET'])
+def get_student_stats(student_id):
+    """Aggregated profile statistics (submissions, solved, streaks, mastery, errors)."""
+    try:
+        stats = StudentStatsService.get_stats(student_id)
+        if stats is None:
+            return jsonify({'error': f'Student {student_id} not found'}), 404
+        return jsonify(stats), 200
+    except Exception as e:
+        return jsonify({'error': f'Internal error: {str(e)}'}), 500
 
 @student_bp.route('/create', methods=['POST'])
 def create_student():

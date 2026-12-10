@@ -1,12 +1,18 @@
 """Main Flask application for Learner State & Mastery Modeling."""
 from flask import Flask, jsonify
+from flask_cors import CORS
+from config import Config
 from db import Database
 from routes.student_routes import student_bp
 from routes.learning_route import learning_bp
 from routes.submission_routes import submission_bp
+from routes.problem_routes import problem_bp
 from utils.skill_loader import SkillLoader
 
 app = Flask(__name__)
+
+# Allow the Vite frontend (different origin/port) to call the API.
+CORS(app, origins=Config.CORS_ORIGINS)
 
 @app.route('/', methods=['GET'])
 def health_check():
@@ -26,6 +32,7 @@ def get_skills():
 app.register_blueprint(student_bp)
 app.register_blueprint(learning_bp)
 app.register_blueprint(submission_bp)
+app.register_blueprint(problem_bp)
 
 @app.errorhandler(404)
 def not_found(error):

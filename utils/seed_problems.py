@@ -3,11 +3,13 @@ import os
 import sys
 
 # Ensure db.py can be imported from the root
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT_DIR)
 from db import Database
+from utils.skill_mapper import map_problem_skills
 
 
-def seed_database(json_file_path="problems.json"):
+def seed_database(json_file_path=os.path.join(ROOT_DIR, "problems.json")):
     Database.initialize()
     db = Database.get_db()
 
@@ -35,6 +37,10 @@ def seed_database(json_file_path="problems.json"):
         if 'problem_id' in prob:
             del prob['problem_id']
 
+        # Store skills.json IDs alongside the free-form labels so BKT updates
+        # and KFF weak-skill matching can use them directly.
+        prob['skill_ids'] = map_problem_skills([prob.get('primary_skill')] + list(prob.get('skills', [])))
+
         formatted_problems.append(prob)
 
     if formatted_problems:
@@ -43,6 +49,7 @@ def seed_database(json_file_path="problems.json"):
 
         # Recreate the index for the KFF algorithm
         db.problems.create_index([("skills", 1), ("difficulty", 1)])
+        db.problems.create_index([("skill_ids", 1), ("difficulty", 1)])
         print("Created index for skills and difficulty.")
     else:
         print("No problems found to insert.")
